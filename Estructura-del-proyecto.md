@@ -1,8 +1,13 @@
-<html><head></head><body><h1>Estructura del proyecto generado</h1>
-<p>Tras ejecutar <code>copier copy</code>, obtienes un proyecto con esta estructura. Los archivos marcados con <code>*</code> varían según las opciones elegidas en el wizard.</p>
-<hr>
-<h2>Árbol completo</h2>
-<pre><code>nombre_proyecto/
+# Estructura del proyecto generado
+ 
+Tras ejecutar `copier copy`, obtienes un proyecto con esta estructura. Los archivos marcados con `*` varían según las opciones elegidas en el wizard.
+ 
+---
+ 
+## Árbol completo
+ 
+```
+nombre_proyecto/
 │
 ├── main.py                        # Punto de entrada. Ejecutar: python main.py
 ├── pyproject.toml                 # Dependencias y metadata del paquete
@@ -10,7 +15,7 @@
 ├── .env.example                   # Variables de entorno de ejemplo
 ├── .copier-answers.yml            # Respuestas del wizard (permite copier update)
 │
-├── &lt;project_slug&gt;/                # Paquete Python principal
+├── <project_slug>/                # Paquete Python principal
 │   ├── __init__.py
 │   ├── data/
 │   │   ├── __init__.py
@@ -41,9 +46,9 @@
 │   └── test_visualize.py
 │
 ├── notebooks/
-│   ├── 0-0-&lt;autor&gt;-DescargaDatos.ipynb
-│   ├── 0-1-&lt;autor&gt;-ProcesamientoDatos.ipynb
-│   └── 0-2-&lt;autor&gt;-Ejecucion.ipynb     # Celdas adaptadas al ml_type
+│   ├── 0-0-<autor>-DescargaDatos.ipynb
+│   ├── 0-1-<autor>-ProcesamientoDatos.ipynb
+│   └── 0-2-<autor>-Ejecucion.ipynb     # Celdas adaptadas al ml_type
 │
 ├── data/
 │   ├── raw/                       # Datos originales sin modificar
@@ -65,44 +70,55 @@
 │       └── index.rst
 │
 └── references/                    # Papers, notas metodológicas
-</code></pre>
-<p><code>*</code> Solo presente si la opción correspondiente está activada.</p>
-<hr>
-<h2>Archivos clave</h2>
-<h3><code>main.py</code></h3>
-<p>Punto de entrada del pipeline. Contiene:</p>
-<ul>
-<li>Constantes de configuración (<code>DATA_FILE</code>, <code>TARGET_COL</code>, <code>TEST_SIZE</code>, etc.)</li>
-<li><code>run_full_pipeline()</code> — ejecuta todo el flujo en orden</li>
-<li><code>main()</code> — modo interactivo: pipeline completo (0) o probar modelo entrenado (1)</li>
-</ul>
-<p>Edita las constantes de la sección de configuración para adaptarlo a tu dataset.</p>
-<h3><code>&lt;project_slug&gt;/data/make_dataset.py</code></h3>
-<p>Función <code>load_data(filepath)</code>. Carga el CSV y aplica limpieza básica. Adaptar para fuentes distintas (base de datos, API, Parquet...).</p>
-<h3><code>&lt;project_slug&gt;/features/build_features.py</code></h3>
-<p>Función <code>preprocess_data(...)</code>. Incluye:</p>
-<ul>
-<li>Escalado (<code>StandardScaler</code> o <code>MinMaxScaler</code>)</li>
-<li>Codificación de variables categóricas</li>
-<li>PCA opcional</li>
-<li>Split train/test con <code>random_state</code> fijo</li>
-<li><strong>Bloque de datos de usuario</strong>: sección dedicada para transformar inputs personalizados con las mismas transformaciones del entrenamiento</li>
-</ul>
-<p>Los artefactos de transformación se persisten en <code>models/</code> como <code>.joblib</code> (<code>scaler.joblib</code>, <code>encoders.joblib</code>, <code>pca.joblib</code>) para reproducibilidad.</p>
-<h3><code>&lt;project_slug&gt;/models/train_model.py</code></h3>
-<p>Función <code>_build_models()</code> — crea el diccionario de modelos activos.
-Función <code>train_models(...)</code> — entrena con validación cruzada.</p>
-<p>Cada modelo está condicionado: si elegiste <code>model_type != "todos"</code>, solo existe ese modelo en el código (import, docstring, instanciación y tests).</p>
-<h3><code>&lt;project_slug&gt;/models/predict_model.py</code></h3>
-<ul>
-<li><code>evaluate_models(...)</code> — calcula métricas, genera figuras y CSV de resultados</li>
-<li><code>test_model()</code> — carga el modelo entrenado y lo prueba con nuevos datos</li>
-<li><code>explain_models(...)</code> — genera gráficos SHAP <em>(solo si <code>use_shap=true</code>)</em></li>
-<li><code>find_best_threshold(...)</code> — bloque comentado para optimizar umbral en clasificación binaria</li>
-</ul>
-<h3><code>&lt;project_slug&gt;/utils/paths.py</code></h3>
-<p>Define todas las rutas del proyecto usando <code>.here</code> para que sean absolutas independientemente del directorio de trabajo:</p>
-<pre><code class="language-python">from proyecto.utils.paths import (
+```
+ 
+`*` Solo presente si la opción correspondiente está activada.
+ 
+---
+ 
+## Archivos clave
+ 
+### `main.py`
+ 
+Punto de entrada del pipeline. Contiene:
+- Constantes de configuración (`DATA_FILE`, `TARGET_COL`, `TEST_SIZE`, etc.)
+- `run_full_pipeline()` — ejecuta todo el flujo en orden
+- `main()` — modo interactivo: pipeline completo (0) o probar modelo entrenado (1)
+Edita las constantes de la sección de configuración para adaptarlo a tu dataset.
+ 
+### `<project_slug>/data/make_dataset.py`
+ 
+Función `load_data(filepath)`. Carga el CSV y aplica limpieza básica. Adaptar para fuentes distintas (base de datos, API, Parquet...).
+ 
+### `<project_slug>/features/build_features.py`
+ 
+Función `preprocess_data(...)`. Incluye:
+- Escalado (`StandardScaler` o `MinMaxScaler`)
+- Codificación de variables categóricas
+- PCA opcional
+- Split train/test con `random_state` fijo
+- **Bloque de datos de usuario**: sección dedicada para transformar inputs personalizados con las mismas transformaciones del entrenamiento
+Los artefactos de transformación se persisten en `models/` como `.joblib` (`scaler.joblib`, `encoders.joblib`, `pca.joblib`) para reproducibilidad.
+ 
+### `<project_slug>/models/train_model.py`
+ 
+Función `_build_models()` — crea el diccionario de modelos activos.
+Función `train_models(...)` — entrena con validación cruzada.
+ 
+Cada modelo está condicionado: si elegiste `model_type != "todos"`, solo existe ese modelo en el código (import, docstring, instanciación y tests).
+ 
+### `<project_slug>/models/predict_model.py`
+ 
+- `evaluate_models(...)` — calcula métricas, genera figuras y CSV de resultados
+- `test_model()` — carga el modelo entrenado y lo prueba con nuevos datos
+- `explain_models(...)` — genera gráficos SHAP *(solo si `use_shap=true`)*
+- `find_best_threshold(...)` — bloque comentado para optimizar umbral en clasificación binaria
+### `<project_slug>/utils/paths.py`
+ 
+Define todas las rutas del proyecto usando `.here` para que sean absolutas independientemente del directorio de trabajo:
+ 
+```python
+from proyecto.utils.paths import (
     DATA_DIR,
     RAW_DATA_DIR,
     PROCESSED_DATA_DIR,
@@ -112,25 +128,32 @@ Función <code>train_models(...)</code> — entrena con validación cruzada.</p>
     ARTIFACTS_DIR,   # scaler, encoders, pca, threshold
     RUNS_DIR,        # TensorBoard logs (redes_neuronales)
 )
-</code></pre>
-<hr>
-<h2>Artefactos persistidos</h2>
-<p>El pipeline guarda artefactos <code>.joblib</code> para reproducibilidad entre entornos:</p>
-
-Archivo | Contenido
--- | --
-models/scaler.joblib | Scaler ajustado en train
-models/encoders.joblib | Encoders de variables categóricas
-models/pca.joblib | PCA ajustado en train (si USE_PCA ≠ None)
-models/threshold.joblib | Umbral de decisión óptimo
-models/<modelo>.joblib | Modelo entrenado (supervisado/híbrido)
-models/<nn_model>_final.pt | Pesos de la red neuronal
-models/checkpoint-N.pt | Checkpoints cada N epochs
-
-
-<hr>
-<h2><code>.copier-answers.yml</code></h2>
-<p>Generado automáticamente en la raíz del proyecto con las respuestas del wizard. Permite actualizar el proyecto en el futuro con:</p>
-<pre><code class="language-bash">copier update --trust
-</code></pre>
-<p><strong>No borrar este archivo</strong> si quieres poder actualizar.</p></body></html>
+```
+ 
+---
+ 
+## Artefactos persistidos
+ 
+El pipeline guarda artefactos `.joblib` para reproducibilidad entre entornos:
+ 
+| Archivo | Contenido |
+|---|---|
+| `models/scaler.joblib` | Scaler ajustado en train |
+| `models/encoders.joblib` | Encoders de variables categóricas |
+| `models/pca.joblib` | PCA ajustado en train (si `USE_PCA` ≠ None) |
+| `models/threshold.joblib` | Umbral de decisión óptimo |
+| `models/<modelo>.joblib` | Modelo entrenado (supervisado/híbrido) |
+| `models/<nn_model>_final.pt` | Pesos de la red neuronal |
+| `models/checkpoint-N.pt` | Checkpoints cada N epochs |
+ 
+---
+ 
+## `.copier-answers.yml`
+ 
+Generado automáticamente en la raíz del proyecto con las respuestas del wizard. Permite actualizar el proyecto en el futuro con:
+ 
+```bash
+copier update --trust
+```
+ 
+**No borrar este archivo** si quieres poder actualizar.
