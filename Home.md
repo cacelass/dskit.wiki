@@ -1,8 +1,8 @@
-# Bienvenido a la wiki de dskit
+ Bienvenido a la wiki de dskit
  
 **dskit** es una plantilla [Copier](https://copier.readthedocs.io) para proyectos de Machine Learning en Python. Genera proyectos estructurados, reproducibles y listos para producción en segundos, con código adaptado al tipo de ML que necesitas.
  
-> **Versión actual:** `1.1.3` · Python 3.10–3.13 · Gestor de entornos: `uv`
+> **Versión actual:** `1.3.0` · Python 3.10–3.13 · Gestor de entornos: `uv`
  
 ---
  
