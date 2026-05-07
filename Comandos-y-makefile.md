@@ -103,7 +103,7 @@ Los grupos de dependencias se instalan con `--extra`:
  
 | Extra | Contenido |
 |---|---|
-| `dev` | pytest, ruff, snakeviz, sphinx, jupyter |
+| `dev` | pytest, pytest-cov, ruff, snakeviz, sphinx, jupyter |
 | `supervisado` | scikit-learn, shap, xgboost, lightgbm |
 | `no_supervisado` | scikit-learn, umap-learn |
 | `redes_neuronales` | torch, torchvision, tensorboard |
