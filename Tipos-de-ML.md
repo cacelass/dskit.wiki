@@ -109,7 +109,9 @@ Cuando los modelos clásicos no capturan la complejidad del problema, tienes suf
 EPOCHS      = 50
 BATCH_SIZE  = 32
 LR          = 1e-3
-CHECKPOINT  = 10    # guarda checkpoint cada N epochs
+CHECKPOINT  = 10    # guarda checkpoint cada N epochs; 0 = desactivado
+VAL_SPLIT   = 0.1  # fraccion de train reservada para validacion
+PATIENCE    = 0    # early stopping; 0 = desactivado
 USE_PCA     = None  # None | 0.95 | int
 ```
  
@@ -119,7 +121,7 @@ USE_PCA     = None  # None | 0.95 | int
 make tb   # http://localhost:6006
 ```
  
-Se registran por epoch: loss de entrenamiento y validación, accuracy y F1.
+Se registran por epoch: `Loss/train`, `Loss/val` y `LR`. Ver ambas curvas permite detectar overfitting visualmente. Si `PATIENCE > 0`, el entrenamiento se detiene cuando `Loss/val` deja de mejorar y restaura los mejores pesos automáticamente.
  
 ### Checkpoints
  
@@ -129,6 +131,7 @@ El entrenamiento guarda checkpoints automáticamente:
 models/
 ├── checkpoint-10.pt
 ├── checkpoint-20.pt
+├── <nn_model>_best.pt    # solo si PATIENCE > 0
 └── <nn_model>_final.pt
 ```
  
@@ -175,3 +178,4 @@ LABELED_FRACTION  = 0.3         # para semi_supervisado
 ```
  
 No es necesario regenerar el proyecto para cambiar de estrategia.
+ 
