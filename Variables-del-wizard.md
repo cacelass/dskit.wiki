@@ -1,110 +1,111 @@
 # Variables del wizard
- 
-Copier muestra únicamente las preguntas relevantes según las respuestas anteriores. Las variables condicionales no aparecen si no aplican a tu configuración.
- 
+
+Copier muestra unicamente las preguntas relevantes segun las respuestas anteriores.
+
 ---
- 
+
 ## Referencia completa
- 
-| Variable | Tipo | Valores posibles | Condición | Descripción |
+
+| Variable | Tipo | Valores posibles | Condicion | Descripcion |
 |---|---|---|---|---|
 | `project_name` | str | texto libre | siempre | Nombre legible del proyecto |
 | `project_slug` | str | auto-generado | siempre | Nombre del paquete Python (solo `[a-z0-9_]`) |
 | `project_author_name` | str | texto libre | siempre | Nombre del autor |
-| `project_author_email` | str | email válido | siempre | Email del autor (validado) |
-| `project_description` | str | texto libre | siempre | Descripción breve |
-| `ml_type` | str | ver abajo | siempre | Tipo de ML — determina qué código se genera |
-| `task_type` | str | `clasificacion` · `regresion` | supervisado, redes_neuronales, hibrido | Tipo de tarea supervisada |
-| `use_mlflow` | bool | `true` · `false` | siempre | Integra MLflow para tracking de experimentos |
+| `project_author_email` | str | email valido | siempre | Email del autor (validado) |
+| `project_description` | str | texto libre | siempre | Descripcion breve |
+| `ml_type` | str | ver abajo | siempre | Tipo de ML -- determina que codigo se genera |
+| `task_type` | str | `clasificacion` - `regresion` | supervisado, redes_neuronales, hibrido | Tipo de tarea |
 | `nn_model` | str | ver abajo | solo `redes_neuronales` | Arquitectura de red neuronal |
 | `model_type` | str | ver abajo | supervisado, hibrido | Modelo a entrenar (uno o todos) |
-| `cluster_model` | str | `todos` · `KMeans` · `AgglomerativeClustering` | solo `no_supervisado` | Algoritmo de clustering |
-| `use_shap` | bool | `true` · `false` | supervisado, hibrido | Añade explicabilidad SHAP |
-| `use_xgboost` | bool | `true` · `false` | supervisado, hibrido | Añade XGBoost a `_build_models()` |
-| `use_lightgbm` | bool | `true` · `false` | supervisado, hibrido | Añade LightGBM a `_build_models()` |
-| `project_open_source_license` | str | `No license file` · `MIT` · `BSD-3-Clause` | siempre | Licencia del proyecto |
-| `python_version` | str | `3.10` – `3.13` | siempre | Versión de Python del entorno |
-| `project_version` | str | semver | siempre | Versión inicial del proyecto |
- 
+| `cluster_model` | str | `todos` - `KMeans` - `AgglomerativeClustering` | solo `no_supervisado` | Algoritmo de clustering |
+| `use_xgboost` | bool | `true` - `false` | supervisado, hibrido | Añade XGBoost |
+| `use_lightgbm` | bool | `true` - `false` | supervisado, hibrido | Añade LightGBM |
+| `use_shap` | bool | `true` - `false` | supervisado, hibrido | Añade explicabilidad SHAP |
+| `use_mlflow` | bool | `true` - `false` | siempre | Integra MLflow |
+| `use_monitoring` | bool | `true` - `false` | siempre | Drift detection y performance tracking |
+| `use_optuna` | bool | `true` - `false` | siempre | HPO automatica con Optuna |
+| `use_duckdb` | bool | `true` - `false` | siempre | Carga con DuckDB (CSV/Parquet/JSON + SQL) |
+| `use_api` | bool | `true` - `false` | siempre | Genera API REST con FastAPI |
+| `project_open_source_license` | str | `No license file` - `MIT` - `BSD-3-Clause` | siempre | Licencia |
+| `python_version` | str | `3.10` a `3.13` | siempre | Version de Python |
+| `project_version` | str | semver | siempre | Version inicial |
+
 ---
- 
-## `ml_type` — el selector principal
- 
-Esta variable es la más importante: determina toda la arquitectura de código generada.
- 
-| Valor | Qué genera |
+
+## `ml_type` -- el selector principal
+
+| Valor | Que genera |
 |---|---|
-| `supervisado` | Clasificación o regresión con scikit-learn. RandomForest, KNN, LogisticRegression, DecisionTree, XGBoost, LightGBM |
-| `no_supervisado` | Clustering con KMeans y AgglomerativeClustering. Elbow, silhouette, dendrograma, UMAP |
-| `redes_neuronales` | Redes PyTorch. MLP, CNN1D, LSTM, GRU, Transformer. TensorBoard integrado |
-| `hibrido` | Combina técnicas no supervisadas con supervisadas: PCA+clf, UMAP+clf, KMeans features, IsolationForest, semi-supervisado |
- 
+| `supervisado` | Clasificacion o regresion con scikit-learn: RandomForest, KNN, LogisticRegression, DecisionTree, SVM, XGBoost, LightGBM |
+| `no_supervisado` | Clustering: KMeans, AgglomerativeClustering. Elbow, silhouette, dendrograma, UMAP |
+| `redes_neuronales` | PyTorch: MLP, CNN1D, LSTM, GRU, Transformer. TensorBoard, early stopping, validation split |
+| `hibrido` | Combina no supervisado con supervisado: PCA+clf, UMAP+clf, KMeans features, IsolationForest, semi-supervisado |
+
 ---
- 
-## `task_type` — clasificación o regresión
- 
-Solo aparece cuando `ml_type` es `supervisado`, `redes_neuronales` o `hibrido`.
- 
-- **`clasificacion`**: métricas Accuracy, F1, Precision, Recall. Genera matrices de confusión y distribuciones de probabilidad.
-- **`regresion`**: métricas RMSE, MAE, MAPE, R². Genera scatter real vs predicho y gráficos de residuos.
----
- 
-## `nn_model` — arquitecturas de red neuronal
- 
-Solo aparece cuando `ml_type` es `redes_neuronales`.
- 
-| Arquitectura | Cuándo usar |
-|---|---|
-| `MLP` | Datos tabulares sin estructura temporal. La opción por defecto |
-| `CNN1D` | Patrones locales entre features contiguas (señales, sensores) |
-| `LSTM` | Dependencias temporales largas (series temporales) |
-| `GRU` | Como LSTM pero más ligero y rápido de entrenar |
-| `Transformer` | Relaciones globales complejas, alta dimensionalidad |
- 
----
- 
-## `model_type` — selector de modelo supervisado
- 
+
+## `model_type` -- selector de modelo
+
 Solo aparece cuando `ml_type` es `supervisado` o `hibrido`.
- 
-- `todos` — genera e incluye todos los modelos activos. El pipeline los entrena y compara.
-- Cualquier otro valor — genera **únicamente** ese modelo: solo su import, docstring, instanciación y tests.
+
 | Valor | Modelo |
 |---|---|
-| `todos` | Todos los activos |
-| `RandomForest` | RandomForestClassifier / RandomForestRegressor |
-| `XGBoost` | XGBClassifier / XGBRegressor |
-| `LightGBM` | LGBMClassifier / LGBMRegressor |
-| `LogisticRegression` | LogisticRegression (solo clasificación) |
-| `KNN` | KNeighborsClassifier / KNeighborsRegressor |
-| `DecisionTree` | DecisionTreeClassifier / DecisionTreeRegressor |
- 
+| `todos` | Todos los modelos activos |
+| `RandomForest` | RandomForestClassifier / Regressor |
+| `XGBoost` | XGBClassifier / Regressor |
+| `LightGBM` | LGBMClassifier / Regressor |
+| `LogisticRegression` | Solo clasificacion |
+| `KNN` | KNeighborsClassifier / Regressor |
+| `DecisionTree` | DecisionTreeClassifier / Regressor |
+| `SVM` | SVC / SVR en Pipeline con StandardScaler interno |
+
 ---
- 
+
+## `nn_model` -- arquitecturas de red neuronal
+
+| Arquitectura | Cuando usar |
+|---|---|
+| `MLP` | Datos tabulares. La opcion por defecto |
+| `CNN1D` | Patrones locales entre features contiguas (senales, sensores) |
+| `LSTM` | Dependencias temporales largas |
+| `GRU` | Como LSTM pero mas ligero |
+| `Transformer` | Relaciones globales, alta dimensionalidad |
+
+---
+
 ## Flags opcionales
- 
-### `use_shap`
-Añade la función `explain_models()` en `predict_model.py`. Genera para cada modelo:
-- `shap_bar_<modelo>.png` — importancia media absoluta de features
-- `shap_beeswarm_<modelo>.png` — distribución de valores SHAP
-Solo disponible en `supervisado` e `hibrido`.
- 
-### `use_xgboost` / `use_lightgbm`
-Añaden el modelo correspondiente a `_build_models()` cuando `model_type == "todos"`. Si `model_type` es directamente `XGBoost` o `LightGBM`, estos flags son redundantes (el modelo se incluye de todas formas).
- 
-### `use_mlflow`
-Integra MLflow en el pipeline:
-- Tracking automático de métricas por run
-- Registro de modelos en el Model Registry como `<project_slug>_<NombreModelo>`
-- Artifacts: pesos `.joblib` / `.pt` + figuras de evaluación
-- `make mlflow` lanza la UI en `localhost:5000`
+
+### `use_optuna`
+Genera `tuning/tune_model.py` con objetivos Optuna por modelo. `make tune` optimiza y guarda `best_params_<modelo>.joblib`. El siguiente `make train` los carga automaticamente.
+
+Configurable en `main.py`:
+```python
+OPTUNA_TRIALS = 30  # numero de trials por modelo
+```
+
+### `use_monitoring`
+Genera `monitoring/monitor.py` sin dependencias externas nuevas (solo scipy). `make monitor` ejecuta:
+- **Drift**: Kolmogorov-Smirnov para numericas, chi-cuadrado para categoricas
+- **Performance**: metricas actuales vs baseline JSON
+- **Informe**: `reports/monitoring/drift_report.html` navegable
+
+### `use_api`
+Genera `api/main.py` con FastAPI. `make serve` lanza en `localhost:8000`.
+- `GET /health` -- estado del servicio
+- `GET /info` -- metadata del modelo y features
+- `POST /predict` -- prediccion sobre nuevos datos
+
+### `use_duckdb`
+Genera `load_data_duckdb()` y `query_duckdb()` en `make_dataset.py`. `make query` lanza el shell DuckDB interactivo.
+
+```python
+# Ejemplo de uso
+df = load_data_duckdb("ventas.csv",
+    query="SELECT region, SUM(importe) FROM datos GROUP BY region")
+```
+
 ---
- 
-## Validaciones automáticas
- 
-Copier valida antes de generar:
- 
-- **`project_slug`**: solo caracteres `[a-z0-9_]`, debe empezar por letra minúscula. Espacios y guiones de `project_name` se convierten automáticamente.
-- **`project_author_email`**: debe contener `@` y un dominio con punto.
-Si la validación falla, Copier muestra el mensaje de error y vuelve a pedir el valor.
- 
+
+## Validaciones automaticas
+
+- `project_slug`: solo `[a-z][a-z0-9_]*`. No puede coincidir con nombres de librerias Python (mlflow, sklearn, torch, etc.)
+- `project_author_email`: debe contener `@` y dominio con punto
