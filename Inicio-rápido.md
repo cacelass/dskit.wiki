@@ -1,17 +1,13 @@
-# Inicio rápido
+# Inicio rapido
 
 ## Requisitos previos
 
 - Python **3.10 o superior**
-- `pipx` (recomendado para instalar herramientas de línea de comandos)
-- `uv` (se instala automáticamente si no está disponible)
+- `pipx`
 
 ```bash
-# Instalar pipx si no lo tienes
 sudo apt install pipx
 pipx ensurepath
-
-# Instalar copier
 pipx install copier
 ```
 
@@ -23,102 +19,73 @@ pipx install copier
 copier copy --trust gh:cacelass/dskit nombre_proyecto
 ```
 
-Copier mostrará un wizard interactivo. Solo aparecen las preguntas relevantes según tus respuestas anteriores.
-
-### Desde una copia local del repositorio
+### Desde una copia local
 
 ```bash
 git clone https://github.com/cacelass/dskit
 copier copy --trust ./dskit nombre_proyecto
 ```
 
-### Desde una rama o tag específico
+### Desde una rama especifica
 
 ```bash
-# Desde develop
 copier copy --trust --vcs-ref develop gh:cacelass/dskit nombre_proyecto
-
-# Desde un tag concreto
-copier copy --trust --vcs-ref v1.1.3 gh:cacelass/dskit nombre_proyecto
+copier copy --trust --vcs-ref v1.7.2 gh:cacelass/dskit nombre_proyecto
 ```
 
 ---
 
-## El wizard paso a paso
+## El wizard
 
-Al ejecutar `copier copy`, verás preguntas como estas (solo las relevantes según tu elección de `ml_type`):
+Copier muestra solo las preguntas relevantes:
 
 ```
-project_name [Proyecto]: Mi Clasificador
-project_author_name [Nombre del autor]: Ada Lovelace
-project_author_email [email@ejemplo.com]: ada@ejemplo.com
-project_description [Descripcion breve]: Clasifica imágenes de flores
-ml_type (supervisado/no_supervisado/redes_neuronales/hibrido): supervisado
-task_type (clasificacion/regresion): clasificacion
-use_mlflow [false]: false
-model_type (todos/RandomForest/...): todos
-use_xgboost [false]: true
-use_lightgbm [false]: false
-use_shap [false]: true
-python_version [3.12]: 3.12
-project_version [0.1.0]: 0.1.0
+project_name: Mi Clasificador
+project_author_name: Ada Lovelace
+project_author_email: ada@ejemplo.com
+project_description: Clasifica iris
+ml_type: supervisado
+task_type: clasificacion
+model_type: todos
+use_xgboost: false
+use_lightgbm: false
+use_shap: false
+use_mlflow: false
+use_monitoring: false
+use_optuna: false
+use_duckdb: false
+use_api: false
+python_version: 3.12
+project_version: 0.1.0
 ```
 
-> Los iconos de micrófono (🎤) en los prompts son parte de la UI de copier y no son configurables.
+> **Nota:** El slug no puede coincidir con nombres de librerias Python (sklearn, torch, mlflow...). Copier lo valida automaticamente.
 
 ---
 
-## Tras la generación
-
-Copier ejecuta `uv sync` automáticamente para instalar las dependencias. Si falla, hazlo manualmente:
+## Tras la generacion
 
 ```bash
 cd nombre_proyecto
-uv sync --extra dev --extra supervisado
-source .venv/bin/activate
-```
+source .venv/bin/activate  # uv sync se ejecuta automaticamente
 
-Sustituye `supervisado` por el `ml_type` que hayas elegido: `no_supervisado`, `redes_neuronales` o `hibrido`.
-
-Si usas MLflow, añade el extra:
-
-```bash
-uv sync --extra dev --extra supervisado --extra mlflow_tracking
-```
-
----
-
-## Primeros pasos tras generar
-
-```bash
-cd nombre_proyecto
-
-# Ver todos los comandos disponibles
-make help
-
-# Ejecutar el pipeline completo
-make run
-
-# Verificar que todo arranca correctamente
-make smoke
-
-# Lanzar JupyterLab para exploración
-make lab
+make help    # ver todos los comandos
+make run     # pipeline completo
+make test    # verificar que todo funciona
 ```
 
 ---
 
 ## Colocar los datos
 
-El pipeline espera un archivo CSV en la raíz del proyecto:
+El pipeline espera el dataset en la raiz:
 
 ```
 nombre_proyecto/
-└── dataset.csv    ← coloca aquí tu dataset
+|- dataset.csv    <- coloca aqui tu dataset
 ```
 
-El nombre del archivo y la columna target se configuran en `main.py`:
-
+Configurable en `main.py`:
 ```python
 DATA_FILE  = 'dataset.csv'
 TARGET_COL = 'target'
@@ -126,21 +93,40 @@ TARGET_COL = 'target'
 
 ---
 
-## Actualizar un proyecto ya generado
+## Probar el modelo con tus datos
 
-Si dskit publica una nueva versión, puedes actualizar tu proyecto sin perder los cambios que hayas hecho:
+Tras entrenar (`make train`), puedes probar el modelo de forma interactiva:
+
+```bash
+python main.py
+# Ejecutar pipeline completo (0) o probar el modelo con tus datos (1)? 1
+# Modelo disponible: RandomForest
+# > Introduce el valor de feat_0: 1.5
+# > Introduce el valor de feat_1: -0.3
+# ...
+# Prediccion: 1  |  Probabilidad: 0.87  |  Clase: "positivo"
+```
+
+---
+
+## Flujo con Optuna (si use_optuna=true)
+
+```bash
+make features      # preprocesar datos
+make tune          # optimizar hiperparametros (OPTUNA_TRIALS en main.py)
+make train         # entrenar con mejores params
+make predict       # evaluar
+```
+
+O simplemente `make run` que ejecuta todo en orden.
+
+---
+
+## Actualizar un proyecto ya generado
 
 ```bash
 cd nombre_proyecto
 copier update --trust
 ```
 
-Copier aplica solo los cambios del template, respetando tus modificaciones locales.
-
----
-
-## Siguiente paso
-
-- Consulta [Variables del wizard](Variables-del-wizard) para entender todas las opciones
-- Consulta [Tipos de ML](Tipos-de-ML) para ver qué código se genera según el `ml_type`
-- Consulta [Comandos y Makefile](Comandos-y-Makefile) para la referencia completa de comandos
+Copier aplica solo los cambios del template respetando tus modificaciones locales.
