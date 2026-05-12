@@ -1,76 +1,48 @@
 # Troubleshooting
 
-Problemas frecuentes al usar dskit y cómo resolverlos.
-
 ---
 
 ## El wizard no muestra algunas preguntas
 
-**Síntoma:** Una pregunta de `copier.yml` no aparece en el wizard aunque debería.
+**Causa:** El comentario encima de esa variable en `copier.yml` contiene caracteres Unicode.
 
-**Causa más común:** El comentario encima de esa variable en `copier.yml` contiene caracteres Unicode (`─`, `—`, `«`, `»`, etc.). Copier falla silenciosamente al parsear la variable siguiente a un comentario con Unicode.
-
-**Diagnóstico:**
-
+**Diagnostico:**
 ```bash
 cat -A copier.yml | grep -n "M-b"
 ```
 
-Cualquier línea con `M-b` tiene caracteres non-ASCII.
-
-**Solución:** Reemplazar los caracteres Unicode por ASCII puro:
-
+**Solucion:** Reemplazar guiones largos y caracteres especiales por ASCII puro:
 ```yaml
 # ANTES (rompe Copier)
-# ─── Tipo de tarea ───
+# --- Configuración ---
 
-# DESPUÉS (correcto)
-# --- Tipo de tarea ---
+# DESPUES (correcto)
+# --- Configuracion ---
 ```
 
 ---
 
 ## `.copier-answers.yml` no se genera
 
-**Síntoma:** Tras `copier copy`, el archivo `.copier-answers.yml` no aparece en el proyecto generado.
-
 **Causas posibles:**
+1. El archivo placeholder no existe en `template/.copier-answers.yml`
+2. Hay Unicode en un comentario cerca de `_answers_file`
 
-1. `_answers_file` no está en las primeras líneas de `copier.yml`
-2. Hay un carácter Unicode en un comentario encima de `_answers_file`
-
-**Solución:**
-
-Asegúrate de que `copier.yml` empieza así (sin Unicode antes de `_answers_file`):
-
-```yaml
-# copier.yml
-
-_answers_file: .copier-answers.yml
-
-project_name:
-  ...
-```
+**Solucion:** Verificar que existe `template/.copier-answers.yml` y que `_answers_file: .copier-answers.yml` esta en las primeras lineas de `copier.yml` sin Unicode cerca.
 
 ---
 
 ## `copier copy` ignora mis cambios locales
 
-**Síntoma:** Edité archivos del template pero los cambios no aparecen en el proyecto generado.
+**Causa:** Estas usando `--vcs-ref`. Copier lee del repositorio Git remoto.
 
-**Causa:** Estás usando `--vcs-ref`. Copier lee del repositorio Git remoto, no del sistema de archivos local.
-
-**Solución:** Commitear y pushear antes de probar:
-
+**Solucion:**
 ```bash
-git add -A
-git commit -m "fix: descripcion"
-git push origin develop
+git add -A && git commit -m "..." && git push origin develop
 copier copy --trust --vcs-ref develop gh:cacelass/dskit /tmp/test
 ```
 
-O probar sin `--vcs-ref` para leer localmente:
-
+O probar localmente sin `--vcs-ref`:
 ```bash
 copier copy --trust ./dskit /tmp/test-local
 ```
@@ -79,78 +51,78 @@ copier copy --trust ./dskit /tmp/test-local
 
 ## `uv sync` falla tras generar
 
-**Síntoma:** Copier termina pero el paso de `uv sync` da error.
-
-**Solución:** Ejecutarlo manualmente con el `ml_type` correcto:
-
 ```bash
 cd nombre_proyecto
 uv sync --extra dev --extra supervisado
 # Sustituir "supervisado" por: no_supervisado | redes_neuronales | hibrido
 ```
 
-Si también usas MLflow:
-
+Con features opcionales:
 ```bash
-uv sync --extra dev --extra supervisado --extra mlflow_tracking
+uv sync --extra dev --extra supervisado --extra api --extra optuna --extra duckdb
 ```
 
 ---
 
 ## `make run` falla con `FileNotFoundError: dataset.csv`
 
-**Síntoma:** El pipeline arranca pero no encuentra el dataset.
-
-**Causa:** El archivo CSV no está en la raíz del proyecto.
-
-**Solución:** Copiar el dataset a la raíz, o cambiar la ruta en `main.py`:
+El pipeline espera el CSV en la raiz del proyecto. Copiar el dataset o cambiar la ruta en `main.py`:
 
 ```python
-DATA_FILE = 'dataset.csv'         # relativo a la raíz
-# o ruta absoluta:
 DATA_FILE = '/ruta/absoluta/a/mi/datos.csv'
 ```
 
 ---
 
-## `make smoke` falla pero `make test` pasa
+## El slug colisiona con una libreria Python
 
-**Síntoma:** Los tests de humo fallan, el resto no.
+Si el nombre del proyecto coincide con una libreria instalada (mlflow, sklearn, torch...) el import fallara porque Python carga el paquete del proyecto en vez de la libreria.
 
-**Causa:** Los tests de humo (`@pytest.mark.smoke`) verifican que el pipeline arranca de extremo a extremo con datos reales. Necesitan que el dataset esté disponible.
-
-**Solución:** Ejecutar primero `make data` para generar los datos procesados, o ajustar las fixtures en `tests/conftest.py` para apuntar a tus datos.
+**Solucion:** Elegir un nombre distinto. Copier validara automaticamente a partir de v1.7.1 y avisara si el slug esta en la lista de nombres reservados.
 
 ---
 
-## Error de importación de XGBoost o LightGBM
+## `make tune` tarda demasiado
 
-**Síntoma:** `ModuleNotFoundError: No module named 'xgboost'`
+Reducir `OPTUNA_TRIALS` en `main.py`:
+```python
+OPTUNA_TRIALS = 10  # default: 30
+```
 
-**Causa:** El extra no se instaló correctamente.
+O pasar un timeout en segundos al llamar `tune_models()` directamente:
+```python
+tune_models(X_train, y_train, n_trials=50, timeout=120)
+```
 
-**Solución:**
+---
 
+## La API devuelve 503 en `/predict`
+
+El modelo no esta cargado. Ejecutar el pipeline de entrenamiento primero:
 ```bash
-uv add xgboost    # o lightgbm
-# o reinstalar todo
-uv sync --extra dev --extra supervisado
+make train
+# o
+make run
+```
+
+Verificar que existen archivos `.joblib` en `models/` y `feature_names.joblib` en `models/artifacts/`.
+
+---
+
+## `make monitor` dice "X_train.csv no encontrado"
+
+El monitoring carga `data/processed/X_train.csv` como referencia. Ejecutar primero:
+```bash
+make features
 ```
 
 ---
 
 ## TensorBoard no muestra datos
 
-**Síntoma:** `make tb` lanza TensorBoard pero no aparecen runs.
-
-**Causa posible:** El directorio de logs está vacío porque el entrenamiento no ha corrido aún, o los logs están en una ruta distinta.
-
-**Solución:**
-
-1. Ejecutar primero `make train` o `make run`
-2. Verificar que `RUNS_DIR` en `utils/paths.py` apunta a `runs/`
-3. Asegurarse de que TensorBoard apunta al directorio correcto:
-
+1. Ejecutar `make train` o `make run` primero
+2. Verificar que existe el directorio `runs/`
+3. Lanzar manualmente:
 ```bash
 tensorboard --logdir runs/
 ```
@@ -159,25 +131,27 @@ tensorboard --logdir runs/
 
 ## `copier update` genera conflictos
 
-**Síntoma:** Al actualizar, Copier muestra diferencias entre la plantilla nueva y tu código modificado.
-
-**Comportamiento esperado:** Es normal si has editado archivos generados. Copier presenta las diferencias y te pide confirmar cada cambio.
-
-**Recomendación:** Para archivos que sabes que vas a modificar mucho (como `make_dataset.py`), edítalos libremente — Copier no los sobreescribe sin avisar. Los cambios del template que no afecten a tus ediciones se aplican limpiamente.
+Es normal si has editado archivos generados. Copier muestra las diferencias y pide confirmar cada cambio. Para archivos que editas mucho (como `make_dataset.py`), Copier no los sobreescribe sin avisar.
 
 ---
 
-## Slug inválido
+## Conflictos de ramas al sincronizar develop y main
 
-**Síntoma:** Copier rechaza el `project_slug` con un mensaje de validación.
+Si `git push origin main:develop` falla con "non-fast-forward":
 
-**Causa:** El slug contiene caracteres no permitidos.
-
-**Regla:** Solo `[a-z][a-z0-9_]*` — empieza por letra minúscula, solo letras minúsculas, números y guión bajo.
-
-Los espacios y guiones de `project_name` se convierten automáticamente a `_`. Si el nombre empieza por número, el slug falla — prefija con una letra.
-
+```bash
+git checkout develop
+git pull origin develop --rebase
+git push origin develop
 ```
-project_name: "2024 Proyecto"   → slug: "2024_proyecto"  ✗
-project_name: "Proyecto 2024"   → slug: "proyecto_2024"  ✓
+
+---
+
+## Tests fallan por falta de `pyarrow`
+
+`pyarrow` es requerido por polars en el extra `redes_neuronales`. Instalarlo:
+```bash
+uv add pyarrow
 ```
+
+O asegurarse de hacer `uv sync --extra redes_neuronales` (incluye pyarrow desde v1.4.0).
